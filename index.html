@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StageClaim — Live Verdelingskaart</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+
+    /* Login overlay */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      padding: 16px;
+    }
+    #loginOverlay.hidden { display: none; }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .login-card h2 { margin: 0 0 6px; font-size: 1.2rem; color: #0f172a; }
+    .login-card p { margin: 0 0 16px; font-size: 0.88rem; color: #475569; line-height: 1.4; }
+    .login-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .login-card button {
+      width: 100%;
+      padding: 10px 14px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .login-card button:hover { background: #1d4ed8; }
+    .login-card button:disabled { background: #94a3b8; cursor: not-allowed; }
+    #loginError {
+      color: #dc2626;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 330px;
+      min-width: 280px;
+      background: #fff;
+      border-right: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      box-shadow: 2px 0 10px rgba(15, 23, 42, 0.08);
+    }
+    .sidebar-header {
+      padding: 13px 16px 10px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sidebar-header h1 { margin: 0; font-size: 1.02rem; font-weight: 650; }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: #1e293b; }
+    .status-line { font-size: 0.76rem; color: #cbd5e1; margin-top: 4px; }
+
+    .identity-box {
+      padding: 10px 16px;
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .identity-box label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+    .identity-box select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #93c5fd;
+      border-radius: 5px;
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .identity-hint { font-size: 0.73rem; color: #1e40af; margin-top: 4px; }
+
+    .controls {
+      padding: 10px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.84rem;
+    }
+    .controls input[type="text"], .controls select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 0.84rem;
+    }
+    .field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.74rem;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-row { display: flex; gap: 6px; margin-top: 2px; }
+    .btn-small {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .btn-small:hover { background: #e2e8f0; }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .stat-box {
+      padding: 6px 7px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.05rem; font-weight: 700; line-height: 1.1; }
+    .stat-box .lbl { font-size: 0.68rem; color: #64748b; margin-top: 2px; }
+    .stat-box.warn .num { color: #ea580c; }
+    .stat-box.mine .num { color: #2563eb; }
+
+    .legend-list { flex: 1; overflow-y: auto; padding: 6px 10px 10px; }
+    .legend-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      padding: 4px 6px 5px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      border: 1px solid transparent;
+    }
+    .legend-item:hover { background: #f1f5f9; }
+    .legend-item.active { background: #eff6ff; border-color: #93c5fd; font-weight: 600; }
+    .swatch {
+      width: 28px;
+      height: 22px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .legend-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .legend-count {
+      font-size: 0.74rem;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 9px 14px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .export-btn {
+      width: 100%;
+      padding: 7px 10px;
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .export-btn:hover { background: #115e59; }
+
+    #map { flex: 1; height: 100vh; }
+
+    /* Markers */
+    .colleague-badge {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 5px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
+    }
+    .company-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.45);
+    }
+    .company-dot.open {
+      width: 18px;
+      height: 18px;
+      background: #f97316;
+      border: 2px solid #1e293b;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);
+    }
+    .company-group {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.45);
+    }
+    .company-group.has-open {
+      border-color: #1e293b;
+      box-shadow: 0 0 0 2.5px rgba(249, 115, 22, 0.7), 0 2px 5px rgba(15, 23, 42, 0.4);
+    }
+    .company-group-inner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Popup */
+    .popup-wrap { font-size: 0.83rem; line-height: 1.38; min-width: 255px; max-width: 310px; }
+    .popup-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; color: #0f172a; }
+    .popup-meta { color: #475569; font-size: 0.78rem; margin-bottom: 7px; }
+    .placement-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .placement-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .p-info { display: flex; flex-direction: column; gap: 2px; }
+    .p-id { font-weight: 700; color: #0f172a; font-size: 0.82rem; }
+    .p-klas { font-size: 0.72rem; color: #64748b; font-weight: 500; }
+    .p-status { font-size: 0.72rem; font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pill.open { background: #ea580c; }
+    .btn-claim {
+      padding: 5px 9px;
+      border: none;
+      border-radius: 5px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-claim:hover { background: #1d4ed8; }
+    .btn-claim:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-release {
+      padding: 4px 8px;
+      border: 1px solid #dc2626;
+      border-radius: 5px;
+      background: #fff;
+      color: #dc2626;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-release:hover { background: #fef2f2; }
+    .btn-release:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .near-list { padding-top: 6px; border-top: 1px solid #e2e8f0; }
+    .near-title { font-size: 0.74rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .near-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 1.5px 0;
+      font-size: 0.78rem;
+    }
+    .near-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    .map-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.76rem; }
+    .map-link:hover { text-decoration: underline; }
+    .leaflet-popup-content { margin: 11px 12px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      z-index: 4000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #toast.show { opacity: 1; }
+    #toast.err { background: #b91c1c; }
+    #toast.ok { background: #15803d; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: 46vh; border-right: none; border-bottom: 1px solid #cbd5e1; }
+      #map { height: 54vh; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toegangscode poort -->
+  <div id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <h2>StageClaim — Toegang</h2>
+      <p>Geanonimiseerde stageverdelingskaart (alleen codes en 4-cijferige postcodes). Voer de teamcode in om de live stand te openen.</p>
+      <input type="password" id="codeInput" placeholder="Toegangscode" autocomplete="current-password" required />
+      <button type="submit" id="loginBtn">Open live kaart</button>
+      <div id="loginError"></div>
+    </form>
+  </div>
+
+  <!-- Zijbalk -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="header-top">
+        <h1>StageClaim (Live)</h1>
+        <button class="logout-btn" id="btnLogout" type="button">Uitloggen</button>
+      </div>
+      <div class="status-line" id="statusLine">Wachten op toegangscode…</div>
+    </div>
+
+    <div class="identity-box">
+      <label for="myCodeSelect">Jij claimt als (jouw code):</label>
+      <select id="myCodeSelect">
+        <option value="">— Kies eerst jouw code —</option>
+      </select>
+      <div class="identity-hint" id="myCodeHint">Kies je code om direct studenten te claimen of vrij te geven.</div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label class="field-label" for="searchInput">Zoek bedrijf, plaats, klas of ID</label>
+        <input type="text" id="searchInput" placeholder="Bijv. Rotterdam, 2MA2O of ST-014…" />
+      </div>
+      <div>
+        <label class="field-label" for="colleagueFilter">Filter op collega</label>
+        <select id="colleagueFilter">
+          <option value="ALL">Alle collega's + bedrijven</option>
+          <option value="OPEN">Alleen nog te claimen</option>
+        </select>
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkOnlyOpen" />
+        <span>Alleen bedrijven met vrije plek(ken)</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkLines" checked />
+        <span>Toon verbindingslijnen</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkRings" />
+        <span>Toon afstandsringen (15 &amp; 30 km)</span>
+      </label>
+      <div class="btn-row">
+        <button class="btn-small" id="btnReset" type="button">Reset beeld</button>
+        <button class="btn-small" id="btnRefresh" type="button">Ververs nu</button>
+      </div>
+    </div>
+
+    <div class="summary-stats">
+      <div class="stat-box">
+        <div class="num" id="statClaimed">0</div>
+        <div class="lbl">Geclaimd</div>
+      </div>
+      <div class="stat-box warn">
+        <div class="num" id="statOpen">0</div>
+        <div class="lbl">Vrij</div>
+      </div>
+      <div class="stat-box mine">
+        <div class="num" id="statMine">–</div>
+        <div class="lbl">Van jou</div>
+      </div>
+    </div>
+
+    <div class="legend-list">
+      <div class="legend-title">Collega's (klik om te filteren)</div>
+      <div id="legendContainer"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="export-btn" id="btnExportCsv" type="button">Download claims (CSV voor Excel)</button>
+    </div>
+  </aside>
+
+  <main id="map"></main>
+  <div id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // === PLAK HIER DE /exec URL VAN JOUW APPS SCRIPT WEB-APP ===
+    const API_URL = 'PLAK_HIER_JOUW_APPS_SCRIPT_EXEC_URL';
+
+    const OPEN_COLOR = '#f97316';
+    const FALLBACK_PALETTE = [
+      '#2563EB', '#DC2626', '#16A34A', '#9333EA', '#0891B2', '#DB2777',
+      '#CA8A04', '#4F46E5', '#0D9488', '#7C2D12', '#65A30D', '#475569',
+      '#0284C7', '#991B1B', '#15803D', '#6D28D9'
+    ];
+    const SESSION_KEY = 'stageclaim_access_code';
+    const ME_KEY = 'stageclaim_my_code';
+    const POLL_MS = 30000;
+
+    let accessCode = '';
+    let colleagues = [];
+    let colleagueByKey = new Map();
+    let placements = [];
+    let companyGroups = [];
+    let isBusy = false;
+    let pollTimer = null;
+    let activePopupKey = null;
+    let markerByGroupKey = new Map();
+    let hasFittedOnce = false;
+
+    // Kaart met PDOK BRT Achtergrondkaart (geen API-key nodig)
+    const map = L.map('map').setView([52.05, 4.7], 8);
+    const layerStandaard = L.tileLayer(
+      'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
+      { minZoom: 6, maxZoom: 19, attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a>' }
+    );
+    const layerGrijs = L.tileLayer(
+      'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png',
+      { minZoom: 6, maxZoom: 19, attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a>' }
+    );
+    layerGrijs.addTo(map);
+    L.control.layers({ 'PDOK Grijs': layerGrijs, 'PDOK Standaard': layerStandaard }, null, { position: 'topright' }).addTo(map);
+
+    map.createPane('ringsPane').style.zIndex = 350;
+    map.createPane('linesPane').style.zIndex = 380;
+    map.createPane('companiesPane').style.zIndex = 420;
+    map.createPane('colleaguesPane').style.zIndex = 650;
+
+    const layerRings = L.layerGroup().addTo(map);
+    const layerLines = L.layerGroup().addTo(map);
+    const layerCompanies = L.layerGroup().addTo(map);
+    const layerColleagues = L.layerGroup().addTo(map);
+
+    // Hulpfuncties
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+    function norm(str) {
+      return String(str ?? '').trim().toLowerCase();
+    }
+    function normColor(raw, idx) {
+      const txt = String(raw ?? '').trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(txt)) return txt;
+      if (/^[0-9a-fA-F]{6}$/.test(txt)) return '#' + txt;
+      if (/^#[0-9a-fA-F]{3}$/.test(txt)) return txt;
+      return FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+    }
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'show' + (type === 'err' ? ' err' : type === 'ok' ? ' ok' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ''; }, 3600);
+    }
+
+    // API-communicatie (text/plain voorkomt CORS-preflight bij Apps Script)
+    async function apiCall(payload) {
+      if (!API_URL || API_URL.includes('PLAK_HIER')) {
+        throw new Error('Vul eerst jouw Apps Script API_URL in bovenaan index.html.');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, accessCode }),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error(`HTTP-fout ${res.status}`);
+      return await res.json();
+    }
+
+    function applyServerData(data) {
+      colleagueByKey = new Map();
+      colleagues = (data.colleagues || []).map((c, idx) => {
+        const obj = {
+          code: c.code,
+          key: norm(c.code),
+          pc4: c.pc4 || '',
+          lat: Number(c.lat),
+          lon: Number(c.lon),
+          color: normColor(c.kleur, idx),
+          doel: c.doel,
+          count: 0,
+          distances: []
+        };
+        colleagueByKey.set(obj.key, obj);
+        return obj;
+      });
+
+      placements = (data.placements || []).map(p => {
+        const colMatch = p.collegaCode ? colleagueByKey.get(norm(p.collegaCode)) || null : null;
+        if (colMatch) {
+          colMatch.count++;
+          colMatch.distances.push(haversineKm(colMatch.lat, colMatch.lon, Number(p.lat), Number(p.lon)));
+        }
+        return {
+          ...p,
+          lat: Number(p.lat),
+          lon: Number(p.lon),
+          colleague: colMatch
+        };
+      });
+
+      // Groeperen per bedrijf + coördinaat
+      const gMap = new Map();
+      placements.forEach(p => {
+        const key = `${norm(p.bedrijf)}|${p.lat.toFixed(5)}|${p.lon.toFixed(5)}`;
+        if (!gMap.has(key)) {
+          gMap.set(key, {
+            key,
+            bedrijf: p.bedrijf,
+            adres: p.adres,
+            postcode: p.postcode,
+            plaats: p.plaats,
+            lat: p.lat,
+            lon: p.lon,
+            items: []
+          });
+        }
+        gMap.get(key).items.push(p);
+      });
+      companyGroups = [...gMap.values()];
+
+      populateDropdowns();
+      updateStats();
+      renderMap(!hasFittedOnce);
+      hasFittedOnce = true;
+
+      document.getElementById('statusLine').textContent =
+        `Live (${data.updatedAt || 'nu'}) · ${colleagues.length} collega's, ${placements.length} plekken`;
+    }
+
+    function populateDropdowns() {
+      const sorted = [...colleagues].sort((a, b) => a.code.localeCompare(b.code, 'nl'));
+
+      // "Jij claimt als"
+      const mySel = document.getElementById('myCodeSelect');
+      const savedMe = mySel.value || localStorage.getItem(ME_KEY) || '';
+      mySel.innerHTML = `<option value="">— Kies eerst jouw code —</option>`;
+      sorted.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.code;
+        opt.textContent = `${c.code}${c.pc4 ? ' (' + c.pc4 + ')' : ''} — ${c.count}${c.doel ? '/' + c.doel : ''}`;
+        mySel.appendChild(opt);
+      });
+      if (sorted.some(c => c.code === savedMe)) {
+        mySel.value = savedMe;
+      }
+
+      // Filter dropdown
+      const fSel = document.getElementById('colleagueFilter');
+      const prevF = fSel.value || 'ALL';
+      fSel.innerHTML = `
+        <option value="ALL">Alle collega's + bedrijven</option>
+        <option value="OPEN">Alleen nog te claimen</option>
+      `;
+      sorted.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.key;
+        opt.textContent = `${c.code} (${c.count}${c.doel ? '/' + c.doel : ''})`;
+        fSel.appendChild(opt);
+      });
+      if ([...fSel.options].some(o => o.value === prevF)) fSel.value = prevF;
+    }
+
+    function updateStats() {
+      const claimed = placements.filter(p => !!p.colleague).length;
+      const open = placements.length - claimed;
+      const meCode = document.getElementById('myCodeSelect').value;
+      const meObj = meCode ? colleagueByKey.get(norm(meCode)) : null;
+
+      document.getElementById('statClaimed').textContent = claimed;
+      document.getElementById('statOpen').textContent = open;
+      document.getElementById('statMine').textContent = meObj
+        ? (meObj.doel ? `${meObj.count}/${meObj.doel}` : `${meObj.count}`)
+        : '–';
+
+      const hint = document.getElementById('myCodeHint');
+      hint.textContent = meObj
+        ? `Actief als ${meObj.code}. Klik op een bedrijfspin om te claimen.`
+        : 'Kies je code om direct studenten te claimen of vrij te geven.';
+    }
+
+    function renderLegend() {
+      const container = document.getElementById('legendContainer');
+      const activeKey = document.getElementById('colleagueFilter').value;
+      const onlyOpen = document.getElementById('chkOnlyOpen').checked;
+      container.innerHTML = '';
+
+      const openCount = placements.filter(p => !p.colleague).length;
+      const openDiv = document.createElement('div');
+      openDiv.className = 'legend-item' + (activeKey === 'OPEN' || onlyOpen ? ' active' : '');
+      openDiv.dataset.key = 'OPEN';
+      openDiv.innerHTML = `
+        <span class="swatch" style="background:${OPEN_COLOR}; border-color:#1e293b;">!</span>
+        <span class="legend-name">Nog te claimen</span>
+        <span class="legend-count">${openCount}</span>
+      `;
+      container.appendChild(openDiv);
+
+      [...colleagues].sort((a, b) => a.code.localeCompare(b.code, 'nl')).forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'legend-item' + (activeKey === c.key && !onlyOpen ? ' active' : '');
+        div.dataset.key = c.key;
+        div.innerHTML = `
+          <span class="swatch" style="background:${c.color};">${esc(c.code.slice(0, 4))}</span>
+          <span class="legend-name">${esc(c.code)}${c.pc4 ? ' · ' + esc(c.pc4) : ''}</span>
+          <span class="legend-count">${c.count}${c.doel ? '/' + c.doel : ''}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function buildGroupIcon(items) {
+      const colors = items.map(p => p.colleague ? p.colleague.color : OPEN_COLOR);
+      const hasOpen = items.some(p => !p.colleague);
+
+      if (items.length === 1) {
+        if (!items[0].colleague) {
+          return L.divIcon({
+            className: '',
+            html: `<div class="company-dot open"></div>`,
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+            popupAnchor: [0, -9]
+          });
+        }
+        return L.divIcon({
+          className: '',
+          html: `<div class="company-dot" style="background:${colors[0]};"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+          popupAnchor: [0, -8]
+        });
+      }
+
+      const step = 100 / colors.length;
+      const stops = colors.map((col, i) => `${col} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`).join(', ');
+      return L.divIcon({
+        className: '',
+        html: `<div class="company-group${hasOpen ? ' has-open' : ''}" style="background:conic-gradient(${stops});">
+                 <div class="company-group-inner">${items.length}</div>
+               </div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14]
+      });
+    }
+
+    function buildGroupPopup(g) {
+      const myCode = document.getElementById('myCodeSelect').value;
+      const myKey = norm(myCode);
+      const addrLine = [g.adres, [g.postcode, g.plaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      const destParam = encodeURIComponent(`${g.lat},${g.lon}`);
+
+      const rowsHtml = g.items.map(p => {
+        const isOpen = !p.colleague;
+        let actionHtml = '';
+        let statusHtml = '';
+
+        if (isOpen) {
+          statusHtml = `<span class="pill open">Vrij</span>`;
+          actionHtml = myCode
+            ? `<button type="button" class="btn-claim" data-action="claim" data-id="${esc(p.id)}" ${isBusy ? 'disabled' : ''}>Claim</button>`
+            : `<button type="button" class="btn-claim" disabled title="Kies eerst linksboven jouw code">Kies code</button>`;
+        } else {
+          const isMine = myKey && p.colleague.key === myKey;
+          statusHtml = `<span class="pill" style="background:${p.colleague.color};">${esc(p.colleague.code)}</span>` +
+            (p.claimTijdstip ? ` <span class="p-klas">${esc(p.claimTijdstip)}</span>` : '');
+          if (isMine) {
+            actionHtml = `<button type="button" class="btn-release" data-action="release" data-id="${esc(p.id)}" ${isBusy ? 'disabled' : ''}>Geef vrij</button>`;
+          }
+        }
+
+        return `<div class="placement-row">
+          <div class="p-info">
+            <span class="p-id">${esc(p.id)}${p.klas ? ` <span class="p-klas">· ${esc(p.klas)}</span>` : ''}</span>
+            <span class="p-status">${statusHtml}</span>
+          </div>
+          ${actionHtml}
+        </div>`;
+      }).join('');
+
+      const nearest = colleagues
+        .map(c => ({ c, km: haversineKm(g.lat, g.lon, c.lat, c.lon) }))
+        .sort((a, b) => a.km - b.km)
+        .slice(0, 3);
+
+      const nearHtml = nearest.length
+        ? `<div class="near-list">
+            <div class="near-title">Dichtstbijzijnde collega's (hemelsbreed):</div>
+            ${nearest.map(({ c, km }) => {
+              const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(c.lat + ',' + c.lon)}&destination=${destParam}`;
+              return `<div class="near-row">
+                <span><span class="near-dot" style="background:${c.color};"></span>${esc(c.code)}</span>
+                <span><strong>${km.toFixed(1).replace('.', ',')} km</strong> · <a class="map-link" href="${url}" target="_blank" rel="noopener">Route</a></span>
+              </div>`;
+            }).join('')}
+          </div>`
+        : '';
+
+      return `<div class="popup-wrap">
+        <div class="popup-title">${esc(g.bedrijf)}</div>
+        ${addrLine ? `<div class="popup-meta">${esc(addrLine)}</div>` : ''}
+        <div class="placement-list">${rowsHtml}</div>
+        ${nearHtml}
+      </div>`;
+    }
+
+    function renderMap(shouldFitBounds = false) {
+      const keepPopupKey = activePopupKey;
+      layerRings.clearLayers();
+      layerLines.clearLayers();
+      layerCompanies.clearLayers();
+      layerColleagues.clearLayers();
+      markerByGroupKey = new Map();
+
+      const focusKey = document.getElementById('colleagueFilter').value;
+      const onlyOpen = document.getElementById('chkOnlyOpen').checked || focusKey === 'OPEN';
+      const showLines = document.getElementById('chkLines').checked;
+      const showRings = document.getElementById('chkRings').checked;
+      const q = norm(document.getElementById('searchInput').value);
+
+      const boundsPoints = [];
+
+      // 1. Collega-ankers
+      colleagues.forEach(c => {
+        if (focusKey !== 'ALL' && focusKey !== 'OPEN' && focusKey !== c.key) return;
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="colleague-badge" style="background:${c.color}; font-size:${c.code.length > 3 ? '9px' : '10px'};">${esc(c.code.slice(0, 4))}</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17],
+          popupAnchor: [0, -16]
+        });
+
+        const avg = c.distances.length
+          ? (c.distances.reduce((a, b) => a + b, 0) / c.distances.length).toFixed(1).replace('.', ',') + ' km'
+          : '–';
+        const maxD = c.distances.length
+          ? Math.max(...c.distances).toFixed(1).replace('.', ',') + ' km'
+          : '–';
+
+        const popupHtml = `<div class="popup-wrap">
+          <div class="popup-title">${esc(c.code)}</div>
+          <div class="popup-meta">PC4: <strong>${esc(c.pc4 || '–')}</strong> · Geclaimd: <strong>${c.count}${c.doel ? '/' + c.doel : ''}</strong><br/>Gem. afstand: <strong>${avg}</strong> · Verst: <strong>${maxD}</strong></div>
+        </div>`;
+
+        L.marker([c.lat, c.lon], { icon, pane: 'colleaguesPane' })
+          .bindPopup(popupHtml)
+          .addTo(layerColleagues);
+
+        boundsPoints.push([c.lat, c.lon]);
+
+        if (showRings && (focusKey === c.key || focusKey === 'ALL')) {
+          [15000, 30000].forEach((radius, idx) => {
+            L.circle([c.lat, c.lon], {
+              radius,
+              color: c.color,
+              weight: idx === 0 ? 1.5 : 1,
+              dashArray: idx === 0 ? '4 4' : '6 6',
+              fillColor: c.color,
+              fillOpacity: idx === 0 ? 0.05 : 0.02,
+              interactive: false,
+              pane: 'ringsPane'
+            }).addTo(layerRings);
+          });
+        }
+      });
+
+      // 2. Bedrijfsmarkers (gegroepeerd)
+      companyGroups.forEach(g => {
+        const hasOpen = g.items.some(p => !p.colleague);
+        if (onlyOpen && !hasOpen) return;
+        if (focusKey !== 'ALL' && focusKey !== 'OPEN') {
+          if (!g.items.some(p => p.colleague && p.colleague.key === focusKey)) return;
+        }
+        if (q) {
+          const hay = [
+            g.bedrijf, g.adres, g.postcode, g.plaats,
+            ...g.items.map(p => `${p.id} ${p.klas} ${p.collegaCode}`)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+
+        const marker = L.marker([g.lat, g.lon], {
+          icon: buildGroupIcon(g.items),
+          pane: 'companiesPane'
+        })
+          .bindPopup(() => buildGroupPopup(g))
+          .addTo(layerCompanies);
+
+        marker.on('popupopen', () => { activePopupKey = g.key; });
+        marker.on('popupclose', () => { if (activePopupKey === g.key) activePopupKey = null; });
+        markerByGroupKey.set(g.key, marker);
+
+        boundsPoints.push([g.lat, g.lon]);
+
+        if (showLines) {
+          const uniqueAssigned = new Map();
+          g.items.forEach(p => {
+            if (p.colleague && (focusKey === 'ALL' || focusKey === 'OPEN' || focusKey === p.colleague.key)) {
+              uniqueAssigned.set(p.colleague.key, p.colleague);
+            }
+          });
+          uniqueAssigned.forEach(c => {
+            L.polyline([[c.lat, c.lon], [g.lat, g.lon]], {
+              color: c.color,
+              weight: focusKey === c.key ? 2 : 1.2,
+              opacity: focusKey === c.key ? 0.65 : 0.35,
+              dashArray: '4 4',
+              interactive: false,
+              pane: 'linesPane'
+            }).addTo(layerLines);
+          });
+        }
+      });
+
+      if (shouldFitBounds && boundsPoints.length > 0) {
+        const b = L.latLngBounds(boundsPoints);
+        if (b.isValid()) map.fitBounds(b, { padding: [36, 36], maxZoom: 13 });
+      }
+
+      if (keepPopupKey && markerByGroupKey.has(keepPopupKey)) {
+        markerByGroupKey.get(keepPopupKey).openPopup();
+      }
+
+      renderLegend();
+    }
+
+    async function refreshData(silent = false) {
+      if (isBusy || !accessCode) return;
+      try {
+        const data = await apiCall({ action: 'list' });
+        if (!data.ok) {
+          if (!silent) showToast(data.error || 'Ophalen mislukt.', 'err');
+          return;
+        }
+        applyServerData(data);
+        if (!silent) showToast('Stand bijgewerkt.', 'ok');
+      } catch (err) {
+        if (!silent) showToast(`Verbindingsfout: ${err.message}`, 'err');
+      }
+    }
+
+    async function doClaimAction(action, plaatsingId) {
+      const myCode = document.getElementById('myCodeSelect').value;
+      if (!myCode) {
+        showToast('Kies eerst linksboven jouw eigen code.', 'err');
+        return;
+      }
+      if (action === 'release' && !confirm(`Wil je ${plaatsingId} echt weer vrijgeven?`)) {
+        return;
+      }
+
+      isBusy = true;
+      renderMap(false);
+      try {
+        const data = await apiCall({ action, plaatsingId, collegaCode: myCode });
+        if (data.colleagues && data.placements) {
+          applyServerData(data);
+        }
+        if (data.ok) {
+          showToast(data.message || 'Opgeslagen.', 'ok');
+        } else {
+          showToast(data.error || 'Actie niet gelukt.', 'err');
+        }
+      } catch (err) {
+        showToast(`Fout bij opslaan: ${err.message}`, 'err');
+      } finally {
+        isBusy = false;
+        renderMap(false);
+      }
+    }
+
+    function exportCsv() {
+      const header = ['Plaatsing_ID', 'Bedrijfsnaam', 'Klas', 'Postcode', 'Plaats', 'Collega_Code', 'Claim_Tijdstip'];
+      const escCsv = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const lines = [
+        header.join(';'),
+        ...placements.map(p => [
+          escCsv(p.id),
+          escCsv(p.bedrijf),
+          escCsv(p.klas),
+          escCsv(p.postcode),
+          escCsv(p.plaats),
+          escCsv(p.collegaCode),
+          escCsv(p.claimTijdstip)
+        ].join(';'))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `StageClaims_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function startPolling() {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && !activePopupKey && !isBusy) {
+          refreshData(true);
+        }
+      }, POLL_MS);
+    }
+
+    async function unlockWithCode(code, fromSession = false) {
+      const btn = document.getElementById('loginBtn');
+      const errBox = document.getElementById('loginError');
+      errBox.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Controleren…';
+      accessCode = code.trim();
+
+      try {
+        const data = await apiCall({ action: 'list' });
+        if (!data.ok) {
+          accessCode = '';
+          sessionStorage.removeItem(SESSION_KEY);
+          errBox.textContent = data.error || 'Toegang geweigerd.';
+          document.getElementById('loginOverlay').classList.remove('hidden');
+          return;
+        }
+        sessionStorage.setItem(SESSION_KEY, accessCode);
+        document.getElementById('loginOverlay').classList.add('hidden');
+        applyServerData(data);
+        startPolling();
+        if (!fromSession) showToast('Live kaart geladen.', 'ok');
+      } catch (err) {
+        accessCode = '';
+        errBox.textContent = `Kan server niet bereiken: ${err.message}`;
+        document.getElementById('loginOverlay').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Open live kaart';
+      }
+    }
+
+    // Event listeners
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      unlockWithCode(document.getElementById('codeInput').value, false);
+    });
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      clearInterval(pollTimer);
+      accessCode = '';
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('codeInput').value = '';
+      document.getElementById('loginOverlay').classList.remove('hidden');
+    });
+    document.getElementById('myCodeSelect').addEventListener('change', e => {
+      localStorage.setItem(ME_KEY, e.target.value);
+      updateStats();
+      renderMap(false);
+    });
+    document.getElementById('colleagueFilter').addEventListener('change', () => {
+      if (document.getElementById('colleagueFilter').value !== 'OPEN') {
+        document.getElementById('chkOnlyOpen').checked = false;
+      }
+      renderMap(true);
+    });
+    document.getElementById('chkOnlyOpen').addEventListener('change', () => renderMap(false));
+    document.getElementById('chkLines').addEventListener('change', () => renderMap(false));
+    document.getElementById('chkRings').addEventListener('change', () => renderMap(false));
+    document.getElementById('searchInput').addEventListener('input', () => renderMap(false));
+    document.getElementById('btnReset').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('colleagueFilter').value = 'ALL';
+      document.getElementById('chkOnlyOpen').checked = false;
+      renderMap(true);
+    });
+    document.getElementById('btnRefresh').addEventListener('click', () => refreshData(false));
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+
+    document.getElementById('legendContainer').addEventListener('click', e => {
+      const item = e.target.closest('.legend-item');
+      if (!item) return;
+      const key = item.dataset.key;
+      const sel = document.getElementById('colleagueFilter');
+      if (key === 'OPEN') {
+        sel.value = sel.value === 'OPEN' ? 'ALL' : 'OPEN';
+        document.getElementById('chkOnlyOpen').checked = (sel.value === 'OPEN');
+      } else {
+        document.getElementById('chkOnlyOpen').checked = false;
+        sel.value = sel.value === key ? 'ALL' : key;
+      }
+      renderMap(true);
+    });
+
+    // Claim / vrijgave knoppen in popups (event delegation)
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if (action === 'claim' || action === 'release') {
+        doClaimAction(action, id);
+      }
+    });
+
+    // Automatisch ontgrendelen als sessie nog open staat
+    const storedCode = sessionStorage.getItem(SESSION_KEY);
+    if (storedCode) unlockWithCode(storedCode, true);
+  </script>
+</body>
+</html>

@@ -435,8 +435,8 @@
 
     <div class="controls">
       <div>
-        <label class="field-label" for="searchInput">Zoek bedrijf, plaats, klas of ID</label>
-        <input type="text" id="searchInput" placeholder="Bijv. Rotterdam, 2MA2O of ST-014…" />
+        <label class="field-label" for="searchInput">Zoek bedrijf, postcode, klas of ID</label>
+        <input type="text" id="searchInput" placeholder="Bijv. 3011, R2MA2O of ST-014…" />
       </div>
       <div>
         <label class="field-label" for="colleagueFilter">Filter op collega</label>
@@ -493,7 +493,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // === PLAK HIER DE /exec URL VAN JOUW APPS SCRIPT WEB-APP ===
+    // === PLAK HIER DE /exec URL VAN JOUW STAGECLAIM APPS SCRIPT ===
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNyibbrWILBLXJYX0EhBzuHVoPg-5kA-eg-ZHLmTqZDxr-Id5qAbtGI1GQzCWBHIOuWw/exec';
 
     const OPEN_COLOR = '#f97316';
@@ -556,6 +556,14 @@
       if (/^#[0-9a-fA-F]{3}$/.test(txt)) return txt;
       return FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
     }
+    function hasValidCoords(obj) {
+      const lat = Number(obj.lat);
+      const lon = Number(obj.lon);
+      return obj.lat !== '' && obj.lat !== null && obj.lat !== undefined &&
+             obj.lon !== '' && obj.lon !== null && obj.lon !== undefined &&
+             Number.isFinite(lat) && Number.isFinite(lon) &&
+             !(lat === 0 && lon === 0);
+    }
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const toRad = d => (d * Math.PI) / 180;
@@ -572,7 +580,7 @@
       el.textContent = msg;
       el.className = 'show' + (type === 'err' ? ' err' : type === 'ok' ? ' ok' : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ''; }, 3600);
+      toastTimer = setTimeout(() => { el.className = ''; }, 3800);
     }
 
     // API-communicatie (text/plain voorkomt CORS-preflight bij Apps Script)
@@ -587,40 +595,49 @@
         redirect: 'follow'
       });
       if (!res.ok) throw new Error(`HTTP-fout ${res.status}`);
-      return await res.json();
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error("Onverwachte reactie van Apps Script (controleer of de /exec-URL klopt en toegang op 'Iedereen' staat).");
+      }
     }
 
     function applyServerData(data) {
       colleagueByKey = new Map();
-      colleagues = (data.colleagues || []).map((c, idx) => {
-        const obj = {
-          code: c.code,
-          key: norm(c.code),
-          pc4: c.pc4 || '',
-          lat: Number(c.lat),
-          lon: Number(c.lon),
-          color: normColor(c.kleur, idx),
-          doel: c.doel,
-          count: 0,
-          distances: []
-        };
-        colleagueByKey.set(obj.key, obj);
-        return obj;
-      });
+      colleagues = (data.colleagues || [])
+        .filter(hasValidCoords)
+        .map((c, idx) => {
+          const obj = {
+            code: c.code,
+            key: norm(c.code),
+            pc4: c.pc4 || '',
+            lat: Number(c.lat),
+            lon: Number(c.lon),
+            color: normColor(c.kleur, idx),
+            doel: c.doel,
+            count: 0,
+            distances: []
+          };
+          colleagueByKey.set(obj.key, obj);
+          return obj;
+        });
 
-      placements = (data.placements || []).map(p => {
-        const colMatch = p.collegaCode ? colleagueByKey.get(norm(p.collegaCode)) || null : null;
-        if (colMatch) {
-          colMatch.count++;
-          colMatch.distances.push(haversineKm(colMatch.lat, colMatch.lon, Number(p.lat), Number(p.lon)));
-        }
-        return {
-          ...p,
-          lat: Number(p.lat),
-          lon: Number(p.lon),
-          colleague: colMatch
-        };
-      });
+      placements = (data.placements || [])
+        .filter(hasValidCoords)
+        .map(p => {
+          const colMatch = p.collegaCode ? colleagueByKey.get(norm(p.collegaCode)) || null : null;
+          if (colMatch) {
+            colMatch.count++;
+            colMatch.distances.push(haversineKm(colMatch.lat, colMatch.lon, Number(p.lat), Number(p.lon)));
+          }
+          return {
+            ...p,
+            lat: Number(p.lat),
+            lon: Number(p.lon),
+            colleague: colMatch
+          };
+        });
 
       // Groeperen per bedrijf + coördinaat
       const gMap = new Map();
@@ -647,14 +664,16 @@
       renderMap(!hasFittedOnce);
       hasFittedOnce = true;
 
+      const plekkenLabel = placements.length === 0
+        ? "0 plekken (check tabblad 'Plaatsingen' en API_URL)"
+        : `${placements.length} plekken`;
       document.getElementById('statusLine').textContent =
-        `Live (${data.updatedAt || 'nu'}) · ${colleagues.length} collega's, ${placements.length} plekken`;
+        `Live (${data.updatedAt || 'nu'}) · ${colleagues.length} collega's, ${plekkenLabel}`;
     }
 
     function populateDropdowns() {
       const sorted = [...colleagues].sort((a, b) => a.code.localeCompare(b.code, 'nl'));
 
-      // "Jij claimt als"
       const mySel = document.getElementById('myCodeSelect');
       const savedMe = mySel.value || localStorage.getItem(ME_KEY) || '';
       mySel.innerHTML = `<option value="">— Kies eerst jouw code —</option>`;
@@ -668,7 +687,6 @@
         mySel.value = savedMe;
       }
 
-      // Filter dropdown
       const fSel = document.getElementById('colleagueFilter');
       const prevF = fSel.value || 'ALL';
       fSel.innerHTML = `

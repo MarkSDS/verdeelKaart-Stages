@@ -69,8 +69,8 @@
 
     /* Sidebar */
     #sidebar {
-      width: 330px;
-      min-width: 280px;
+      width: 340px;
+      min-width: 285px;
       background: #fff;
       border-right: 1px solid #cbd5e1;
       display: flex;
@@ -118,27 +118,27 @@
       font-size: 0.86rem;
       font-weight: 600;
     }
-    .identity-hint { font-size: 0.73rem; color: #1e40af; margin-top: 4px; }
+    .identity-hint { font-size: 0.73rem; color: #1e40af; margin-top: 4px; line-height: 1.3; }
 
     .controls {
       padding: 10px 16px;
       border-bottom: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      font-size: 0.84rem;
+      gap: 6px;
+      font-size: 0.83rem;
     }
     .controls input[type="text"], .controls select {
       width: 100%;
       padding: 6px 8px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
     .field-label {
       display: block;
       font-weight: 600;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: #475569;
       margin-bottom: 2px;
     }
@@ -199,7 +199,7 @@
       padding: 5px 7px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       border: 1px solid transparent;
     }
     .legend-item:hover { background: #f1f5f9; }
@@ -303,12 +303,18 @@
       align-items: center;
       justify-content: center;
     }
+    .tkd-blocked {
+      opacity: 0.38;
+      filter: grayscale(65%);
+      border: 2px dashed #dc2626 !important;
+      box-shadow: none !important;
+    }
 
     /* Popup */
-    .popup-wrap { font-size: 0.83rem; line-height: 1.38; min-width: 255px; max-width: 310px; }
+    .popup-wrap { font-size: 0.82rem; line-height: 1.38; min-width: 265px; max-width: 325px; }
     .popup-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; color: #0f172a; }
     .popup-meta { color: #475569; font-size: 0.78rem; margin-bottom: 7px; }
-    .placement-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .placement-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
     .placement-row {
       display: flex;
       align-items: center;
@@ -319,58 +325,101 @@
       border: 1px solid #e2e8f0;
       border-radius: 6px;
     }
-    .p-info { display: flex; flex-direction: column; gap: 2px; }
-    .p-id { font-weight: 700; color: #0f172a; font-size: 0.82rem; }
+    .placement-row.row-clash {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .p-info { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+    .p-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .p-id { font-weight: 700; color: #0f172a; font-size: 0.81rem; }
     .p-klas { font-size: 0.72rem; color: #64748b; font-weight: 500; }
     .p-status { font-size: 0.72rem; font-weight: 600; }
+    .tkd-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .tkd-tag.clash {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
     .pill {
       display: inline-block;
       padding: 1px 7px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       color: #fff;
     }
     .pill.open { background: #ea580c; }
+
+    .group-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .conflict-banner {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .group-hint {
+      font-size: 0.71rem;
+      color: #475569;
+      text-align: center;
+    }
     .btn-claim {
-      padding: 5px 9px;
+      width: 100%;
+      padding: 7px 10px;
       border: none;
-      border-radius: 5px;
+      border-radius: 6px;
       background: #2563eb;
       color: #fff;
-      font-size: 0.75rem;
+      font-size: 0.79rem;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
     .btn-claim:hover { background: #1d4ed8; }
     .btn-claim:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-release {
-      padding: 4px 8px;
+      width: 100%;
+      padding: 6px 10px;
       border: 1px solid #dc2626;
-      border-radius: 5px;
+      border-radius: 6px;
       background: #fff;
       color: #dc2626;
-      font-size: 0.72rem;
+      font-size: 0.77rem;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
     .btn-release:hover { background: #fef2f2; }
     .btn-release:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .near-list { padding-top: 6px; border-top: 1px solid #e2e8f0; }
-    .near-title { font-size: 0.74rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .near-title { font-size: 0.73rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
     .near-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding: 1.5px 0;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
+    .near-row.blocked { color: #b91c1c; font-size: 0.72rem; opacity: 0.9; }
     .near-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
-    .map-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.76rem; }
+    .near-sub { margin-top: 4px; font-size: 0.71rem; color: #64748b; font-weight: 600; }
+    .map-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.75rem; }
     .map-link:hover { text-decoration: underline; }
     .leaflet-popup-content { margin: 11px 12px; }
 
@@ -398,8 +447,8 @@
 
     @media (max-width: 768px) {
       body { flex-direction: column; }
-      #sidebar { width: 100%; height: 46vh; border-right: none; border-bottom: 1px solid #cbd5e1; }
-      #map { height: 54vh; }
+      #sidebar { width: 100%; height: 48vh; border-right: none; border-bottom: 1px solid #cbd5e1; }
+      #map { height: 52vh; }
     }
   </style>
 </head>
@@ -430,13 +479,13 @@
       <select id="myCodeSelect">
         <option value="">— Kies eerst jouw code —</option>
       </select>
-      <div class="identity-hint" id="myCodeHint">Kies je code om direct studenten te claimen of vrij te geven.</div>
+      <div class="identity-hint" id="myCodeHint">Kies je code om direct bedrijven te claimen of vrij te geven.</div>
     </div>
 
     <div class="controls">
       <div>
-        <label class="field-label" for="searchInput">Zoek bedrijf, postcode, klas of ID</label>
-        <input type="text" id="searchInput" placeholder="Bijv. 3011, R2MA2O of ST-014…" />
+        <label class="field-label" for="searchInput">Zoek bedrijf, postcode, klas, TKD of ID</label>
+        <input type="text" id="searchInput" placeholder="Bijv. 3011, R2MA2O, Di of ST-014…" />
       </div>
       <div>
         <label class="field-label" for="colleagueFilter">Filter op collega</label>
@@ -448,6 +497,10 @@
       <label class="toggle-row">
         <input type="checkbox" id="chkOnlyOpen" />
         <span>Alleen bedrijven met vrije plek(ken)</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkHideConflict" />
+        <span>Verberg TKD-conflicten voor jouw code</span>
       </label>
       <label class="toggle-row">
         <input type="checkbox" id="chkLines" checked />
@@ -502,6 +555,8 @@
       '#CA8A04', '#4F46E5', '#0D9488', '#7C2D12', '#65A30D', '#475569',
       '#0284C7', '#991B1B', '#15803D', '#6D28D9'
     ];
+    const WEEKDAY_ORDER = ['ma', 'di', 'wo', 'do', 'vr'];
+    const WEEKDAY_LABELS = { ma: 'Ma', di: 'Di', wo: 'Wo', do: 'Do', vr: 'Vr' };
     const SESSION_KEY = 'stageclaim_access_code';
     const ME_KEY = 'stageclaim_my_code';
     const POLL_MS = 30000;
@@ -547,7 +602,7 @@
       }[m]));
     }
     function norm(str) {
-      return String(str ?? '').trim().toLowerCase();
+      return String(str ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
     function normColor(raw, idx) {
       const txt = String(raw ?? '').trim();
@@ -573,6 +628,57 @@
         Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
+    function makeCompanyKey(bedrijf, postcode, lat, lon) {
+      const b = norm(bedrijf);
+      const pc = String(postcode || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (pc) return b + '|' + pc;
+      if (Number.isFinite(lat) && Number.isFinite(lon)) {
+        return b + '|' + lat.toFixed(5) + ',' + lon.toFixed(5);
+      }
+      return b;
+    }
+    function parseWeekdays(raw) {
+      const txt = String(raw || '').trim().toLowerCase();
+      if (!txt) return [];
+      const tokens = txt.match(/[a-z]+/g) || [];
+      const found = new Set();
+      tokens.forEach(tok => {
+        if (/^(ma|maa|mon|monday)$/.test(tok) || tok.startsWith('maandag')) found.add('ma');
+        else if (/^(di|din|tue|tues|tuesday)$/.test(tok) || tok.startsWith('dinsdag')) found.add('di');
+        else if (/^(wo|woe|woens|wed|wednesday)$/.test(tok) || tok.startsWith('woensdag')) found.add('wo');
+        else if (/^(do|don|donder|thu|thur|thurs|thursday)$/.test(tok) || tok.startsWith('donderdag')) found.add('do');
+        else if (/^(vr|vri|vrij|fri|friday)$/.test(tok) || tok.startsWith('vrijdag')) found.add('vr');
+      });
+      return WEEKDAY_ORDER.filter(d => found.has(d));
+    }
+    function formatDaysLabel(raw) {
+      const days = parseWeekdays(raw);
+      if (days.length > 0) return days.map(d => WEEKDAY_LABELS[d]).join('/');
+      return String(raw || '').trim();
+    }
+    function getDayConflict(colRijDag, studentItems) {
+      const colDays = parseWeekdays(colRijDag);
+      if (colDays.length === 0) {
+        return { conflict: false, blockedDays: [], conflictingIds: [], colDays: [] };
+      }
+      const blockedSet = new Set();
+      const conflictingIds = [];
+      studentItems.forEach(item => {
+        const sDays = parseWeekdays(item.tkd);
+        const hits = sDays.filter(d => colDays.includes(d));
+        if (hits.length > 0) {
+          hits.forEach(d => blockedSet.add(d));
+          if (item.id) conflictingIds.push(item.id);
+        }
+      });
+      const availableDays = colDays.filter(d => !blockedSet.has(d));
+      return {
+        conflict: availableDays.length === 0,
+        blockedDays: colDays.filter(d => blockedSet.has(d)).map(d => WEEKDAY_LABELS[d]),
+        conflictingIds: conflictingIds,
+        colDays: colDays
+      };
+    }
 
     let toastTimer = null;
     function showToast(msg, type = 'info') {
@@ -580,7 +686,7 @@
       el.textContent = msg;
       el.className = 'show' + (type === 'err' ? ' err' : type === 'ok' ? ' ok' : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = ''; }, 3800);
+      toastTimer = setTimeout(() => { el.className = ''; }, 4200);
     }
 
     // API-communicatie (text/plain voorkomt CORS-preflight bij Apps Script)
@@ -612,6 +718,7 @@
             code: c.code,
             key: norm(c.code),
             pc4: c.pc4 || '',
+            rijDag: c.rijDag || '',
             lat: Number(c.lat),
             lon: Number(c.lon),
             color: normColor(c.kleur, idx),
@@ -626,23 +733,27 @@
       placements = (data.placements || [])
         .filter(hasValidCoords)
         .map(p => {
+          const lat = Number(p.lat);
+          const lon = Number(p.lon);
           const colMatch = p.collegaCode ? colleagueByKey.get(norm(p.collegaCode)) || null : null;
           if (colMatch) {
             colMatch.count++;
-            colMatch.distances.push(haversineKm(colMatch.lat, colMatch.lon, Number(p.lat), Number(p.lon)));
+            colMatch.distances.push(haversineKm(colMatch.lat, colMatch.lon, lat, lon));
           }
           return {
             ...p,
-            lat: Number(p.lat),
-            lon: Number(p.lon),
+            tkd: p.tkd || '',
+            lat: lat,
+            lon: lon,
+            companyKey: p.companyKey || makeCompanyKey(p.bedrijf, p.postcode, lat, lon),
             colleague: colMatch
           };
         });
 
-      // Groeperen per bedrijf + coördinaat
+      // Groeperen per bedrijf (zelfde sleutel als Code.gs)
       const gMap = new Map();
       placements.forEach(p => {
-        const key = `${norm(p.bedrijf)}|${p.lat.toFixed(5)}|${p.lon.toFixed(5)}`;
+        const key = p.companyKey;
         if (!gMap.has(key)) {
           gMap.set(key, {
             key,
@@ -657,7 +768,10 @@
         }
         gMap.get(key).items.push(p);
       });
-      companyGroups = [...gMap.values()];
+      companyGroups = [...gMap.values()].map(g => {
+        g.items.sort((a, b) => a.id.localeCompare(b.id, 'nl'));
+        return g;
+      });
 
       populateDropdowns();
       updateStats();
@@ -666,9 +780,9 @@
 
       const plekkenLabel = placements.length === 0
         ? "0 plekken (check tabblad 'Plaatsingen' en API_URL)"
-        : `${placements.length} plekken`;
+        : `${placements.length} plekken · ${companyGroups.length} bedrijven`;
       document.getElementById('statusLine').textContent =
-        `Live (${data.updatedAt || 'nu'}) · ${colleagues.length} collega's, ${plekkenLabel}`;
+        `Live (${data.updatedAt || 'nu'}) · ${colleagues.length} collega's · ${plekkenLabel}`;
     }
 
     function populateDropdowns() {
@@ -678,9 +792,11 @@
       const savedMe = mySel.value || localStorage.getItem(ME_KEY) || '';
       mySel.innerHTML = `<option value="">— Kies eerst jouw code —</option>`;
       sorted.forEach(c => {
+        const dag = formatDaysLabel(c.rijDag);
+        const extra = [c.pc4, dag].filter(Boolean).join(' · ');
         const opt = document.createElement('option');
         opt.value = c.code;
-        opt.textContent = `${c.code}${c.pc4 ? ' (' + c.pc4 + ')' : ''} — ${c.count}${c.doel ? '/' + c.doel : ''}`;
+        opt.textContent = `${c.code}${extra ? ' (' + extra + ')' : ''} — ${c.count}${c.doel ? '/' + c.doel : ''}`;
         mySel.appendChild(opt);
       });
       if (sorted.some(c => c.code === savedMe)) {
@@ -694,19 +810,24 @@
         <option value="OPEN">Alleen nog te claimen</option>
       `;
       sorted.forEach(c => {
+        const dag = formatDaysLabel(c.rijDag);
         const opt = document.createElement('option');
         opt.value = c.key;
-        opt.textContent = `${c.code} (${c.count}${c.doel ? '/' + c.doel : ''})`;
+        opt.textContent = `${c.code}${dag ? ' · ' + dag : ''} (${c.count}${c.doel ? '/' + c.doel : ''})`;
         fSel.appendChild(opt);
       });
       if ([...fSel.options].some(o => o.value === prevF)) fSel.value = prevF;
     }
 
+    function getActiveMe() {
+      const meCode = document.getElementById('myCodeSelect').value;
+      return meCode ? colleagueByKey.get(norm(meCode)) || null : null;
+    }
+
     function updateStats() {
       const claimed = placements.filter(p => !!p.colleague).length;
       const open = placements.length - claimed;
-      const meCode = document.getElementById('myCodeSelect').value;
-      const meObj = meCode ? colleagueByKey.get(norm(meCode)) : null;
+      const meObj = getActiveMe();
 
       document.getElementById('statClaimed').textContent = claimed;
       document.getElementById('statOpen').textContent = open;
@@ -715,9 +836,18 @@
         : '–';
 
       const hint = document.getElementById('myCodeHint');
-      hint.textContent = meObj
-        ? `Actief als ${meObj.code}. Klik op een bedrijfspin om te claimen.`
-        : 'Kies je code om direct studenten te claimen of vrij te geven.';
+      if (!meObj) {
+        hint.textContent = 'Kies je code om direct bedrijven te claimen of vrij te geven.';
+      } else {
+        const dagLbl = formatDaysLabel(meObj.rijDag);
+        const openGroups = companyGroups.filter(g => g.items.some(p => !p.colleague) && !g.items.some(p => p.colleague && p.colleague.key !== meObj.key));
+        const okCount = openGroups.filter(g => !getDayConflict(meObj.rijDag, g.items).conflict).length;
+        const blockedCount = openGroups.length - okCount;
+        hint.textContent =
+          `Actief als ${meObj.code}${dagLbl ? ' (rijdag: ' + dagLbl + ')' : ' (geen vaste rijdag)'}. ` +
+          `${okCount} vrije bedrijven passend` +
+          (blockedCount > 0 ? `, ${blockedCount} met TKD-conflict (gedimd).` : '.');
+      }
     }
 
     function renderLegend() {
@@ -738,27 +868,29 @@
       container.appendChild(openDiv);
 
       [...colleagues].sort((a, b) => a.code.localeCompare(b.code, 'nl')).forEach(c => {
+        const dag = formatDaysLabel(c.rijDag);
         const div = document.createElement('div');
         div.className = 'legend-item' + (activeKey === c.key && !onlyOpen ? ' active' : '');
         div.dataset.key = c.key;
         div.innerHTML = `
           <span class="swatch" style="background:${c.color};">${esc(c.code.slice(0, 4))}</span>
-          <span class="legend-name">${esc(c.code)}${c.pc4 ? ' · ' + esc(c.pc4) : ''}</span>
+          <span class="legend-name">${esc(c.code)}${dag ? ' · ' + esc(dag) : (c.pc4 ? ' · ' + esc(c.pc4) : '')}</span>
           <span class="legend-count">${c.count}${c.doel ? '/' + c.doel : ''}</span>
         `;
         container.appendChild(div);
       });
     }
 
-    function buildGroupIcon(items) {
+    function buildGroupIcon(items, isBlocked) {
       const colors = items.map(p => p.colleague ? p.colleague.color : OPEN_COLOR);
       const hasOpen = items.some(p => !p.colleague);
+      const blk = isBlocked ? ' tkd-blocked' : '';
 
       if (items.length === 1) {
         if (!items[0].colleague) {
           return L.divIcon({
             className: '',
-            html: `<div class="company-dot open"></div>`,
+            html: `<div class="company-dot open${blk}"></div>`,
             iconSize: [18, 18],
             iconAnchor: [9, 9],
             popupAnchor: [0, -9]
@@ -766,7 +898,7 @@
         }
         return L.divIcon({
           className: '',
-          html: `<div class="company-dot" style="background:${colors[0]};"></div>`,
+          html: `<div class="company-dot${blk}" style="background:${colors[0]};"></div>`,
           iconSize: [16, 16],
           iconAnchor: [8, 8],
           popupAnchor: [0, -8]
@@ -777,7 +909,7 @@
       const stops = colors.map((col, i) => `${col} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`).join(', ');
       return L.divIcon({
         className: '',
-        html: `<div class="company-group${hasOpen ? ' has-open' : ''}" style="background:conic-gradient(${stops});">
+        html: `<div class="company-group${hasOpen ? ' has-open' : ''}${blk}" style="background:conic-gradient(${stops});">
                  <div class="company-group-inner">${items.length}</div>
                </div>`,
         iconSize: [28, 28],
@@ -787,61 +919,111 @@
     }
 
     function buildGroupPopup(g) {
-      const myCode = document.getElementById('myCodeSelect').value;
-      const myKey = norm(myCode);
+      const meObj = getActiveMe();
+      const myKey = meObj ? meObj.key : '';
       const addrLine = [g.adres, [g.postcode, g.plaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
       const destParam = encodeURIComponent(`${g.lat},${g.lon}`);
 
+      const unclaimedItems = g.items.filter(p => !p.colleague);
+      const myItems = myKey ? g.items.filter(p => p.colleague && p.colleague.key === myKey) : [];
+      const otherItems = g.items.filter(p => p.colleague && (!myKey || p.colleague.key !== myKey));
+      const conflictInfo = meObj ? getDayConflict(meObj.rijDag, g.items) : { conflict: false, blockedDays: [], conflictingIds: [], colDays: [] };
+
       const rowsHtml = g.items.map(p => {
-        const isOpen = !p.colleague;
-        let actionHtml = '';
-        let statusHtml = '';
-
-        if (isOpen) {
-          statusHtml = `<span class="pill open">Vrij</span>`;
-          actionHtml = myCode
-            ? `<button type="button" class="btn-claim" data-action="claim" data-id="${esc(p.id)}" ${isBusy ? 'disabled' : ''}>Claim</button>`
-            : `<button type="button" class="btn-claim" disabled title="Kies eerst linksboven jouw code">Kies code</button>`;
-        } else {
-          const isMine = myKey && p.colleague.key === myKey;
-          statusHtml = `<span class="pill" style="background:${p.colleague.color};">${esc(p.colleague.code)}</span>` +
+        const sDays = parseWeekdays(p.tkd);
+        const studentClash = meObj && conflictInfo.colDays.some(d => sDays.includes(d));
+        const tkdLabel = formatDaysLabel(p.tkd) || '–';
+        const statusHtml = !p.colleague
+          ? `<span class="pill open">Vrij</span>`
+          : `<span class="pill" style="background:${p.colleague.color};">${esc(p.colleague.code)}</span>` +
             (p.claimTijdstip ? ` <span class="p-klas">${esc(p.claimTijdstip)}</span>` : '');
-          if (isMine) {
-            actionHtml = `<button type="button" class="btn-release" data-action="release" data-id="${esc(p.id)}" ${isBusy ? 'disabled' : ''}>Geef vrij</button>`;
-          }
-        }
 
-        return `<div class="placement-row">
+        return `<div class="placement-row${studentClash ? ' row-clash' : ''}">
           <div class="p-info">
-            <span class="p-id">${esc(p.id)}${p.klas ? ` <span class="p-klas">· ${esc(p.klas)}</span>` : ''}</span>
+            <div class="p-top">
+              <span class="p-id">${esc(p.id)}${p.klas ? ` <span class="p-klas">· ${esc(p.klas)}</span>` : ''}</span>
+              <span class="tkd-tag${studentClash ? ' clash' : ''}">TKD: ${esc(tkdLabel)}</span>
+            </div>
             <span class="p-status">${statusHtml}</span>
           </div>
-          ${actionHtml}
         </div>`;
       }).join('');
 
-      const nearest = colleagues
-        .map(c => ({ c, km: haversineKm(g.lat, g.lon, c.lat, c.lon) }))
-        .sort((a, b) => a.km - b.km)
-        .slice(0, 3);
+      // Eén overzichtelijk actieblok voor het hele bedrijf
+      let actionsHtml = '';
+      if (unclaimedItems.length > 0) {
+        if (!meObj) {
+          actionsHtml += `<button type="button" class="btn-claim" disabled>Kies eerst jouw code linksboven</button>`;
+        } else if (otherItems.length > 0) {
+          const holders = [...new Set(otherItems.map(p => p.colleague.code))].join(', ');
+          actionsHtml += `<div class="conflict-banner">Een deel van dit bedrijf is al geclaimd door ${esc(holders)}. Overleg om het bedrijf bij één collega te houden.</div>`;
+        } else if (conflictInfo.conflict) {
+          actionsHtml += `<div class="conflict-banner">Geen optie voor ${esc(meObj.code)} (${esc(formatDaysLabel(meObj.rijDag))}): TKD-conflict op ${esc(conflictInfo.blockedDays.join(', '))} (${esc(conflictInfo.conflictingIds.join(', '))}).</div>`;
+          actionsHtml += `<button type="button" class="btn-claim" disabled>Geblokkeerd (TKD-conflict)</button>`;
+        } else {
+          const claimLabel = g.items.length === 1
+            ? 'Claim deze student'
+            : (myItems.length === 0
+                ? `Claim heel bedrijf (${unclaimedItems.length} studenten)`
+                : `Claim overige (${unclaimedItems.length} van ${g.items.length})`);
+          actionsHtml += `<button type="button" class="btn-claim" data-action="claim" data-id="${esc(unclaimedItems[0].id)}" data-count="${unclaimedItems.length}" ${isBusy ? 'disabled' : ''}>${esc(claimLabel)}</button>`;
+          if (g.items.length > 1 && myItems.length === 0) {
+            actionsHtml += `<div class="group-hint">Alle studenten op dit bedrijf gaan automatisch samen naar ${esc(meObj.code)}.</div>`;
+          }
+        }
+      }
 
-      const nearHtml = nearest.length
-        ? `<div class="near-list">
-            <div class="near-title">Dichtstbijzijnde collega's (hemelsbreed):</div>
-            ${nearest.map(({ c, km }) => {
+      if (myItems.length > 0) {
+        const relLabel = (myItems.length === 1 && g.items.length === 1)
+          ? 'Geef vrij'
+          : `Geef hele bedrijf vrij (${myItems.length} studenten)`;
+        actionsHtml += `<button type="button" class="btn-release" data-action="release" data-id="${esc(myItems[0].id)}" data-count="${myItems.length}" ${isBusy ? 'disabled' : ''}>${esc(relLabel)}</button>`;
+      }
+
+      // Dichtstbijzijnde collega's mét TKD-filter
+      const ranked = colleagues
+        .map(c => ({
+          c,
+          km: haversineKm(g.lat, g.lon, c.lat, c.lon),
+          conf: getDayConflict(c.rijDag, g.items)
+        }))
+        .sort((a, b) => a.km - b.km);
+
+      const availableNear = ranked.filter(x => !x.conf.conflict).slice(0, 3);
+      const blockedNear = ranked.filter(x => x.conf.conflict).slice(0, 3);
+
+      let nearHtml = '';
+      if (colleagues.length > 0) {
+        const availRows = availableNear.length
+          ? availableNear.map(({ c, km }) => {
+              const dag = formatDaysLabel(c.rijDag);
               const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(c.lat + ',' + c.lon)}&destination=${destParam}`;
               return `<div class="near-row">
-                <span><span class="near-dot" style="background:${c.color};"></span>${esc(c.code)}</span>
+                <span><span class="near-dot" style="background:${c.color};"></span>${esc(c.code)}${dag ? ' <span class="p-klas">(' + esc(dag) + ')</span>' : ''}</span>
                 <span><strong>${km.toFixed(1).replace('.', ',')} km</strong> · <a class="map-link" href="${url}" target="_blank" rel="noopener">Route</a></span>
               </div>`;
-            }).join('')}
-          </div>`
-        : '';
+            }).join('')
+          : `<div class="near-row blocked">Geen collega zonder TKD-conflict beschikbaar.</div>`;
+
+        const blockedRows = blockedNear.length
+          ? `<div class="near-sub">Dichtbij maar TKD-conflict:</div>` +
+            blockedNear.map(({ c, km, conf }) =>
+              `<div class="near-row blocked"><span>${esc(c.code)} (${esc(conf.blockedDays.join('/'))})</span><span>${km.toFixed(1).replace('.', ',')} km</span></div>`
+            ).join('')
+          : '';
+
+        nearHtml = `<div class="near-list">
+          <div class="near-title">Dichtstbijzijnde opties zonder TKD-conflict:</div>
+          ${availRows}
+          ${blockedRows}
+        </div>`;
+      }
 
       return `<div class="popup-wrap">
         <div class="popup-title">${esc(g.bedrijf)}</div>
         ${addrLine ? `<div class="popup-meta">${esc(addrLine)}</div>` : ''}
         <div class="placement-list">${rowsHtml}</div>
+        ${actionsHtml ? `<div class="group-actions">${actionsHtml}</div>` : ''}
         ${nearHtml}
       </div>`;
     }
@@ -856,9 +1038,11 @@
 
       const focusKey = document.getElementById('colleagueFilter').value;
       const onlyOpen = document.getElementById('chkOnlyOpen').checked || focusKey === 'OPEN';
+      const hideConflict = document.getElementById('chkHideConflict').checked;
       const showLines = document.getElementById('chkLines').checked;
       const showRings = document.getElementById('chkRings').checked;
       const q = norm(document.getElementById('searchInput').value);
+      const meObj = getActiveMe();
 
       const boundsPoints = [];
 
@@ -880,10 +1064,11 @@
         const maxD = c.distances.length
           ? Math.max(...c.distances).toFixed(1).replace('.', ',') + ' km'
           : '–';
+        const dag = formatDaysLabel(c.rijDag) || '–';
 
         const popupHtml = `<div class="popup-wrap">
           <div class="popup-title">${esc(c.code)}</div>
-          <div class="popup-meta">PC4: <strong>${esc(c.pc4 || '–')}</strong> · Geclaimd: <strong>${c.count}${c.doel ? '/' + c.doel : ''}</strong><br/>Gem. afstand: <strong>${avg}</strong> · Verst: <strong>${maxD}</strong></div>
+          <div class="popup-meta">PC4: <strong>${esc(c.pc4 || '–')}</strong> · Rijdag: <strong>${esc(dag)}</strong><br/>Geclaimd: <strong>${c.count}${c.doel ? '/' + c.doel : ''}</strong> · Gem.: <strong>${avg}</strong> · Verst: <strong>${maxD}</strong></div>
         </div>`;
 
         L.marker([c.lat, c.lon], { icon, pane: 'colleaguesPane' })
@@ -911,20 +1096,24 @@
       // 2. Bedrijfsmarkers (gegroepeerd)
       companyGroups.forEach(g => {
         const hasOpen = g.items.some(p => !p.colleague);
+        const hasMine = !!(meObj && g.items.some(p => p.colleague && p.colleague.key === meObj.key));
         if (onlyOpen && !hasOpen) return;
         if (focusKey !== 'ALL' && focusKey !== 'OPEN') {
           if (!g.items.some(p => p.colleague && p.colleague.key === focusKey)) return;
         }
+        const isBlocked = !!(meObj && !hasMine && getDayConflict(meObj.rijDag, g.items).conflict);
+        if (hideConflict && isBlocked) return;
+
         if (q) {
           const hay = [
             g.bedrijf, g.adres, g.postcode, g.plaats,
-            ...g.items.map(p => `${p.id} ${p.klas} ${p.collegaCode}`)
+            ...g.items.map(p => `${p.id} ${p.klas} ${p.tkd} ${p.collegaCode}`)
           ].join(' ').toLowerCase();
           if (!hay.includes(q)) return;
         }
 
         const marker = L.marker([g.lat, g.lon], {
-          icon: buildGroupIcon(g.items),
+          icon: buildGroupIcon(g.items, isBlocked),
           pane: 'companiesPane'
         })
           .bindPopup(() => buildGroupPopup(g))
@@ -947,7 +1136,7 @@
             L.polyline([[c.lat, c.lon], [g.lat, g.lon]], {
               color: c.color,
               weight: focusKey === c.key ? 2 : 1.2,
-              opacity: focusKey === c.key ? 0.65 : 0.35,
+              opacity: isBlocked ? 0.15 : (focusKey === c.key ? 0.65 : 0.35),
               dashArray: '4 4',
               interactive: false,
               pane: 'linesPane'
@@ -983,14 +1172,17 @@
       }
     }
 
-    async function doClaimAction(action, plaatsingId) {
+    async function doClaimAction(action, plaatsingId, countHint = 1) {
       const myCode = document.getElementById('myCodeSelect').value;
       if (!myCode) {
         showToast('Kies eerst linksboven jouw eigen code.', 'err');
         return;
       }
-      if (action === 'release' && !confirm(`Wil je ${plaatsingId} echt weer vrijgeven?`)) {
-        return;
+      if (action === 'release') {
+        const vraag = countHint > 1
+          ? `Wil je alle ${countHint} eigen studenten op dit bedrijf weer vrijgeven?`
+          : `Wil je ${plaatsingId} echt weer vrijgeven?`;
+        if (!confirm(vraag)) return;
       }
 
       isBusy = true;
@@ -1014,7 +1206,7 @@
     }
 
     function exportCsv() {
-      const header = ['Plaatsing_ID', 'Bedrijfsnaam', 'Klas', 'Postcode', 'Plaats', 'Collega_Code', 'Claim_Tijdstip'];
+      const header = ['Plaatsing_ID', 'Bedrijfsnaam', 'Klas', 'TKD', 'Postcode', 'Plaats', 'Collega_Code', 'Claim_Tijdstip'];
       const escCsv = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const lines = [
         header.join(';'),
@@ -1022,6 +1214,7 @@
           escCsv(p.id),
           escCsv(p.bedrijf),
           escCsv(p.klas),
+          escCsv(p.tkd),
           escCsv(p.postcode),
           escCsv(p.plaats),
           escCsv(p.collegaCode),
@@ -1101,6 +1294,7 @@
       renderMap(true);
     });
     document.getElementById('chkOnlyOpen').addEventListener('change', () => renderMap(false));
+    document.getElementById('chkHideConflict').addEventListener('change', () => renderMap(false));
     document.getElementById('chkLines').addEventListener('change', () => renderMap(false));
     document.getElementById('chkRings').addEventListener('change', () => renderMap(false));
     document.getElementById('searchInput').addEventListener('input', () => renderMap(false));
@@ -1108,6 +1302,7 @@
       document.getElementById('searchInput').value = '';
       document.getElementById('colleagueFilter').value = 'ALL';
       document.getElementById('chkOnlyOpen').checked = false;
+      document.getElementById('chkHideConflict').checked = false;
       renderMap(true);
     });
     document.getElementById('btnRefresh').addEventListener('click', () => refreshData(false));
@@ -1134,8 +1329,9 @@
       if (!btn) return;
       const action = btn.dataset.action;
       const id = btn.dataset.id;
+      const count = Number(btn.dataset.count || 1);
       if (action === 'claim' || action === 'release') {
-        doClaimAction(action, id);
+        doClaimAction(action, id, count);
       }
     });
 

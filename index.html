@@ -78,7 +78,7 @@
 
     /* Sidebar */
     #sidebar {
-      width: 345px;
+      width: 350px;
       min-width: 285px;
       background: #fff;
       border-right: 1px solid #cbd5e1;
@@ -133,14 +133,8 @@
       background: #1d4ed8;
       color: #fff;
     }
-    .role-badge.admin {
-      background: #b45309;
-    }
-    .identity-user {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
+    .role-badge.admin { background: #b45309; }
+    .identity-user { font-size: 0.9rem; font-weight: 700; color: #0f172a; }
     .identity-box label {
       display: block;
       font-size: 0.74rem;
@@ -189,6 +183,38 @@
       cursor: pointer;
       user-select: none;
     }
+
+    /* Instelblok voor krappe plekken */
+    .scarce-panel {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: #78350f;
+    }
+    .scarce-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .scarce-grid label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .scarce-grid input[type="number"] {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      font-size: 0.79rem;
+      background: #fff;
+    }
+
     .btn-row { display: flex; gap: 6px; margin-top: 2px; }
     .btn-small {
       flex: 1;
@@ -351,7 +377,7 @@
     }
 
     /* Popup */
-    .popup-wrap { font-size: 0.82rem; line-height: 1.38; min-width: 268px; max-width: 330px; }
+    .popup-wrap { font-size: 0.82rem; line-height: 1.38; min-width: 272px; max-width: 335px; }
     .popup-title { font-size: 0.94rem; font-weight: 700; margin-bottom: 2px; color: #0f172a; }
     .popup-meta { color: #475569; font-size: 0.78rem; margin-bottom: 7px; }
     .placement-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
@@ -466,16 +492,16 @@
     .btn-release:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .near-list { padding-top: 6px; border-top: 1px solid #e2e8f0; }
-    .near-title { font-size: 0.73rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .near-title { font-size: 0.72rem; font-weight: 700; color: #334155; margin-bottom: 3px; }
     .near-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding: 1.5px 0;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
     }
-    .near-row.blocked { color: #b91c1c; font-size: 0.72rem; opacity: 0.9; }
+    .near-row.blocked { color: #b91c1c; font-size: 0.71rem; opacity: 0.92; }
     .near-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
     .near-sub { margin-top: 4px; font-size: 0.71rem; color: #64748b; font-weight: 600; }
     .map-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.75rem; }
@@ -541,7 +567,7 @@
       <div class="status-line" id="statusLine">Wachten op inloggen…</div>
     </div>
 
-    <!-- Identiteitsblok (locked voor collega, dropdown voor superuser) -->
+    <!-- Identiteitsblok -->
     <div class="identity-box" id="identityBox">
       <div class="identity-top">
         <span class="identity-user" id="identityUser">—</span>
@@ -574,8 +600,26 @@
       </label>
       <label class="toggle-row">
         <input type="checkbox" id="chkOnlyScarce" />
-        <span>Alleen krappe plekken (max. 2 opties)</span>
+        <span>Alleen krappe plekken (instelbaar)</span>
       </label>
+
+      <div class="scarce-panel">
+        <div class="scarce-grid">
+          <div>
+            <label for="scarceMaxOpts">Max. opties</label>
+            <input type="number" id="scarceMaxOpts" min="0" max="15" step="1" value="2" />
+          </div>
+          <div>
+            <label for="scarceMaxKm">Max. afstand (km)</label>
+            <input type="number" id="scarceMaxKm" min="1" max="300" step="1" value="40" placeholder="Leeg = alles" />
+          </div>
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="chkScarceExcludeFull" checked />
+          <span>Volle collega's (Doel bereikt) uitsluiten</span>
+        </label>
+      </div>
+
       <label class="toggle-row">
         <input type="checkbox" id="chkHideConflict" />
         <span>Verberg TKD-conflicten</span>
@@ -624,7 +668,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // === PLAK HIER DE /exec URL VAN JOUW STAGECLAIM APPS SCRIPT ===
     const API_URL = 'https://script.google.com/macros/s/AKfycbzNyibbrWILBLXJYX0EhBzuHVoPg-5kA-eg-ZHLmTqZDxr-Id5qAbtGI1GQzCWBHIOuWw/exec';
 
     const OPEN_COLOR = '#f97316';
@@ -639,7 +682,7 @@
     const ADMIN_TARGET_KEY = 'stageclaim_admin_target';
     const POLL_MS = 30000;
 
-    let authCreds = null; // { userCode, pin }
+    let authCreds = null;
     let currentSession = { userCode: '', role: 'COLLEGA', isAdmin: false };
     let colleagues = [];
     let colleagueByKey = new Map();
@@ -651,7 +694,6 @@
     let markerByGroupKey = new Map();
     let hasFittedOnce = false;
 
-    // Kaart met PDOK BRT Achtergrondkaart
     const map = L.map('map').setView([52.05, 4.7], 8);
     const layerStandaard = L.tileLayer(
       'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
@@ -674,7 +716,6 @@
     const layerCompanies = L.layerGroup().addTo(map);
     const layerColleagues = L.layerGroup().addTo(map);
 
-    // Hulpfuncties
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -758,8 +799,29 @@
         colDays: colDays
       };
     }
-    function countAvailableColleagues(studentItems) {
-      return colleagues.filter(c => !getDayConflict(c.rijDag, studentItems).conflict).length;
+
+    function getScarceParams() {
+      const maxOptsRaw = parseInt(document.getElementById('scarceMaxOpts').value, 10);
+      const maxOpts = Number.isFinite(maxOptsRaw) && maxOptsRaw >= 0 ? maxOptsRaw : 2;
+      const maxKmVal = document.getElementById('scarceMaxKm').value.trim();
+      const maxKmRaw = maxKmVal === '' ? NaN : parseFloat(maxKmVal);
+      const maxKm = Number.isFinite(maxKmRaw) && maxKmRaw > 0 ? maxKmRaw : Infinity;
+      const excludeFull = document.getElementById('chkScarceExcludeFull').checked;
+      return { maxOpts, maxKm, excludeFull };
+    }
+
+    function evaluateColleagueForGroup(c, g, params) {
+      const km = haversineKm(g.lat, g.lon, c.lat, c.lon);
+      const conf = getDayConflict(c.rijDag, g.items);
+      const unclaimedCount = g.items.filter(p => !p.colleague).length;
+      const isFull = params.excludeFull && c.doel !== null && c.doel > 0 && (c.count + unclaimedCount > c.doel);
+      const tooFar = Number.isFinite(params.maxKm) && km > params.maxKm;
+      const eligible = !conf.conflict && !isFull && !tooFar;
+      const reasons = [];
+      if (conf.conflict) reasons.push(`TKD ${conf.blockedDays.join('/')}`);
+      if (isFull) reasons.push(`vol ${c.count}/${c.doel}`);
+      if (tooFar) reasons.push(`${Math.round(km)} > ${params.maxKm} km`);
+      return { c, km, conf, isFull, tooFar, eligible, reasons };
     }
 
     let toastTimer = null;
@@ -782,9 +844,6 @@
     }
 
     async function apiCall(payload) {
-      if (!API_URL || API_URL.includes('PLAK_HIER')) {
-        throw new Error('Vul eerst jouw Apps Script API_URL in bovenaan index.html.');
-      }
       if (!authCreds) throw new Error('Niet ingelogd.');
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -810,9 +869,7 @@
     }
 
     function applyServerData(data) {
-      if (data.session) {
-        currentSession = data.session;
-      }
+      if (data.session) currentSession = data.session;
 
       colleagueByKey = new Map();
       colleagues = (data.colleagues || [])
@@ -826,7 +883,7 @@
             lat: Number(c.lat),
             lon: Number(c.lon),
             color: normColor(c.kleur, idx),
-            doel: c.doel,
+            doel: c.doel !== null && c.doel !== '' && Number.isFinite(Number(c.doel)) ? Number(c.doel) : null,
             count: 0,
             distances: []
           };
@@ -928,9 +985,7 @@
           opt.textContent = `${c.code}${extra ? ' (' + extra + ')' : ''} — ${c.count}${c.doel ? '/' + c.doel : ''}`;
           tSel.appendChild(opt);
         });
-        if (sorted.some(c => c.code === saved)) {
-          tSel.value = saved;
-        }
+        if (sorted.some(c => c.code === saved)) tSel.value = saved;
       }
 
       const fSel = document.getElementById('colleagueFilter');
@@ -962,7 +1017,7 @@
 
       const hint = document.getElementById('myCodeHint');
       if (currentSession.isAdmin && !targetObj) {
-        hint.textContent = 'Kies hierboven een collega om toe te wijzen, hertoewijzen of TKD-conflicten te zien.';
+        hint.textContent = 'Kies hierboven een collega om toe te wijzen, hertoewijzen of conflicten te zien.';
       } else if (!targetObj) {
         hint.textContent = `Jouw code (${currentSession.userCode}) heeft geen coördinaten in 'Collegas'.`;
       } else {
@@ -1050,6 +1105,7 @@
       const isAdmin = currentSession.isAdmin;
       const targetObj = getActiveTarget();
       const targetKey = targetObj ? targetObj.key : '';
+      const params = getScarceParams();
       const addrLine = [g.adres, [g.postcode, g.plaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
       const destParam = encodeURIComponent(`${g.lat},${g.lon}`);
 
@@ -1060,20 +1116,20 @@
       const conflictInfo = targetObj ? getDayConflict(targetObj.rijDag, g.items) : { conflict: false, blockedDays: [], conflictingIds: [], colDays: [] };
 
       const ranked = colleagues
-        .map(c => ({
-          c,
-          km: haversineKm(g.lat, g.lon, c.lat, c.lon),
-          conf: getDayConflict(c.rijDag, g.items)
-        }))
+        .map(c => evaluateColleagueForGroup(c, g, params))
         .sort((a, b) => a.km - b.km);
-      const totalAvail = ranked.filter(x => !x.conf.conflict).length;
+      const totalEligible = ranked.filter(x => x.eligible).length;
 
       let scarceHtml = '';
-      if (unclaimedItems.length > 0 && otherItems.length === 0 && colleagues.length > 0 && totalAvail <= 2) {
+      if (unclaimedItems.length > 0 && otherItems.length === 0 && colleagues.length > 0 && totalEligible <= params.maxOpts) {
+        const criteriaDesc = [
+          Number.isFinite(params.maxKm) ? `max. ${params.maxKm} km` : 'alle afstanden',
+          params.excludeFull ? 'excl. vol' : 'incl. vol'
+        ].join(', ');
         scarceHtml = `<div class="scarce-banner">${
-          totalAvail === 0
-            ? 'Knelpunt: geen enkele collega past op basis van RijDag/TKD!'
-            : `Krappe plek: slechts ${totalAvail} geschikte collega${totalAvail === 1 ? '' : "'s"} zonder TKD-conflict.`
+          totalEligible === 0
+            ? `Knelpunt: 0 geschikte opties (${criteriaDesc}).`
+            : `Krappe plek: ${totalEligible} geschikte optie${totalEligible === 1 ? '' : 's'} (${criteriaDesc}).`
         }</div>`;
       }
 
@@ -1100,27 +1156,24 @@
       let actionsHtml = '';
 
       if (isAdmin) {
-        // SUPERUSER acties
         if (!targetObj) {
           actionsHtml += `<button type="button" class="btn-claim" disabled>Kies linksboven een collega om toe te wijzen</button>`;
-        } else {
-          if (otherItems.length > 0) {
-            const holders = [...new Set(otherItems.map(p => p.colleague.code))].join(', ');
-            const overrideFlag = conflictInfo.conflict ? '1' : '0';
-            actionsHtml += `<button type="button" class="btn-admin-force" data-action="claim" data-id="${esc(g.items[0].id)}" data-count="${g.items.length}" data-force="1" data-override-tkd="${overrideFlag}" ${isBusy ? 'disabled' : ''}>Hertoewijs heel bedrijf aan ${esc(targetObj.code)} (vervang ${esc(holders)})</button>`;
-            if (conflictInfo.conflict) {
-              actionsHtml += `<div class="conflict-banner">Let op: ${esc(targetObj.code)} heeft een TKD-conflict (${esc(conflictInfo.blockedDays.join(', '))}).</div>`;
-            }
-          } else if (unclaimedItems.length > 0) {
-            if (conflictInfo.conflict) {
-              actionsHtml += `<div class="conflict-banner">TKD-conflict voor ${esc(targetObj.code)} (${esc(formatDaysLabel(targetObj.rijDag))}) op ${esc(conflictInfo.blockedDays.join(', '))}.</div>`;
-              actionsHtml += `<button type="button" class="btn-admin-force" data-action="claim" data-id="${esc(unclaimedItems[0].id)}" data-count="${unclaimedItems.length}" data-override-tkd="1" ${isBusy ? 'disabled' : ''}>Toch toewijzen aan ${esc(targetObj.code)} (TKD negeren)</button>`;
-            } else {
-              const lbl = g.items.length === 1
-                ? `Wijs toe aan ${targetObj.code}`
-                : (targetItems.length === 0 ? `Wijs heel bedrijf toe aan ${targetObj.code} (${unclaimedItems.length})` : `Wijs overige toe aan ${targetObj.code} (${unclaimedItems.length})`);
-              actionsHtml += `<button type="button" class="btn-claim" data-action="claim" data-id="${esc(unclaimedItems[0].id)}" data-count="${unclaimedItems.length}" ${isBusy ? 'disabled' : ''}>${esc(lbl)}</button>`;
-            }
+        } else if (otherItems.length > 0) {
+          const holders = [...new Set(otherItems.map(p => p.colleague.code))].join(', ');
+          const overrideFlag = conflictInfo.conflict ? '1' : '0';
+          actionsHtml += `<button type="button" class="btn-admin-force" data-action="claim" data-id="${esc(g.items[0].id)}" data-count="${g.items.length}" data-force="1" data-override-tkd="${overrideFlag}" ${isBusy ? 'disabled' : ''}>Hertoewijs heel bedrijf aan ${esc(targetObj.code)} (vervang ${esc(holders)})</button>`;
+          if (conflictInfo.conflict) {
+            actionsHtml += `<div class="conflict-banner">Let op: ${esc(targetObj.code)} heeft een TKD-conflict (${esc(conflictInfo.blockedDays.join(', '))}).</div>`;
+          }
+        } else if (unclaimedItems.length > 0) {
+          if (conflictInfo.conflict) {
+            actionsHtml += `<div class="conflict-banner">TKD-conflict voor ${esc(targetObj.code)} (${esc(formatDaysLabel(targetObj.rijDag))}) op ${esc(conflictInfo.blockedDays.join(', '))}.</div>`;
+            actionsHtml += `<button type="button" class="btn-admin-force" data-action="claim" data-id="${esc(unclaimedItems[0].id)}" data-count="${unclaimedItems.length}" data-override-tkd="1" ${isBusy ? 'disabled' : ''}>Toch toewijzen aan ${esc(targetObj.code)} (TKD negeren)</button>`;
+          } else {
+            const lbl = g.items.length === 1
+              ? `Wijs toe aan ${targetObj.code}`
+              : (targetItems.length === 0 ? `Wijs heel bedrijf toe aan ${targetObj.code} (${unclaimedItems.length})` : `Wijs overige toe aan ${targetObj.code} (${unclaimedItems.length})`);
+            actionsHtml += `<button type="button" class="btn-claim" data-action="claim" data-id="${esc(unclaimedItems[0].id)}" data-count="${unclaimedItems.length}" ${isBusy ? 'disabled' : ''}>${esc(lbl)}</button>`;
           }
         }
         if (allClaimedItems.length > 0) {
@@ -1128,7 +1181,6 @@
           actionsHtml += `<button type="button" class="btn-release" data-action="release" data-id="${esc(allClaimedItems[0].id)}" data-count="${allClaimedItems.length}" data-holders="${esc(holders)}" ${isBusy ? 'disabled' : ''}>Maak bedrijf vrij (verwijder ${esc(holders)})</button>`;
         }
       } else {
-        // COLLEGA acties (foolproof: alleen eigen code)
         if (unclaimedItems.length > 0) {
           if (!targetObj) {
             actionsHtml += `<button type="button" class="btn-claim" disabled>Eigen code niet gevonden op de kaart</button>`;
@@ -1156,8 +1208,8 @@
         }
       }
 
-      const availableNear = ranked.filter(x => !x.conf.conflict).slice(0, 3);
-      const blockedNear = ranked.filter(x => x.conf.conflict).slice(0, 3);
+      const availableNear = ranked.filter(x => x.eligible).slice(0, 3);
+      const excludedNear = ranked.filter(x => !x.eligible).slice(0, 3);
       let nearHtml = '';
       if (colleagues.length > 0) {
         const availRows = availableNear.length
@@ -1169,19 +1221,24 @@
                 <span><strong>${km.toFixed(1).replace('.', ',')} km</strong> · <a class="map-link" href="${url}" target="_blank" rel="noopener">Route</a></span>
               </div>`;
             }).join('')
-          : `<div class="near-row blocked">Geen collega zonder TKD-conflict beschikbaar.</div>`;
+          : `<div class="near-row blocked">Geen collega voldoet aan alle huidige criteria.</div>`;
 
-        const blockedRows = blockedNear.length
-          ? `<div class="near-sub">Dichtbij maar TKD-conflict:</div>` +
-            blockedNear.map(({ c, km, conf }) =>
-              `<div class="near-row blocked"><span>${esc(c.code)} (${esc(conf.blockedDays.join('/'))})</span><span>${km.toFixed(1).replace('.', ',')} km</span></div>`
+        const excludedRows = excludedNear.length
+          ? `<div class="near-sub">Dichtbij maar uitgesloten:</div>` +
+            excludedNear.map(({ c, km, reasons }) =>
+              `<div class="near-row blocked"><span>${esc(c.code)} (${esc(reasons.join(', '))})</span><span>${km.toFixed(1).replace('.', ',')} km</span></div>`
             ).join('')
           : '';
 
+        const critShort = [
+          Number.isFinite(params.maxKm) ? `≤${params.maxKm} km` : 'alle km',
+          params.excludeFull ? 'excl. vol' : 'incl. vol'
+        ].join(', ');
+
         nearHtml = `<div class="near-list">
-          <div class="near-title">Opties zonder TKD-conflict (${totalAvail} van ${colleagues.length}):</div>
+          <div class="near-title">Geschikte opties (${totalEligible}/${colleagues.length} · ${critShort}):</div>
           ${availRows}
-          ${blockedRows}
+          ${excludedRows}
         </div>`;
       }
 
@@ -1206,6 +1263,7 @@
       const focusKey = document.getElementById('colleagueFilter').value;
       const onlyOpen = document.getElementById('chkOnlyOpen').checked || focusKey === 'OPEN';
       const onlyScarce = document.getElementById('chkOnlyScarce').checked;
+      const scarceParams = getScarceParams();
       const hideConflict = document.getElementById('chkHideConflict').checked;
       const showLines = document.getElementById('chkLines').checked;
       const showRings = document.getElementById('chkRings').checked;
@@ -1266,7 +1324,8 @@
         if (onlyOpen && !hasOpen) return;
         if (onlyScarce) {
           if (!hasOpen || colleagues.length === 0) return;
-          if (countAvailableColleagues(g.items) > 2) return;
+          const eligibleCount = colleagues.filter(c => evaluateColleagueForGroup(c, g, scarceParams).eligible).length;
+          if (eligibleCount > scarceParams.maxOpts) return;
         }
         if (focusKey !== 'ALL' && focusKey !== 'OPEN') {
           if (!g.items.some(p => p.colleague && p.colleague.key === focusKey)) return;
@@ -1381,14 +1440,9 @@
           forceLogout(data.error || 'Toegang geweigerd.');
           return;
         }
-        if (data.colleagues && data.placements) {
-          applyServerData(data);
-        }
-        if (data.ok) {
-          showToast(data.message || 'Opgeslagen.', 'ok');
-        } else {
-          showToast(data.error || 'Actie niet gelukt.', 'err');
-        }
+        if (data.colleagues && data.placements) applyServerData(data);
+        if (data.ok) showToast(data.message || 'Opgeslagen.', 'ok');
+        else showToast(data.error || 'Actie niet gelukt.', 'err');
       } catch (err) {
         showToast(`Fout bij opslaan: ${err.message}`, 'err');
       } finally {
@@ -1466,11 +1520,7 @@
     // Event listeners
     document.getElementById('loginForm').addEventListener('submit', e => {
       e.preventDefault();
-      login(
-        document.getElementById('userInput').value,
-        document.getElementById('pinInput').value,
-        false
-      );
+      login(document.getElementById('userInput').value, document.getElementById('pinInput').value, false);
     });
     document.getElementById('btnLogout').addEventListener('click', () => forceLogout(''));
     document.getElementById('targetCodeSelect').addEventListener('change', e => {
@@ -1486,6 +1536,9 @@
     });
     document.getElementById('chkOnlyOpen').addEventListener('change', () => renderMap(false));
     document.getElementById('chkOnlyScarce').addEventListener('change', () => renderMap(false));
+    document.getElementById('scarceMaxOpts').addEventListener('input', () => renderMap(false));
+    document.getElementById('scarceMaxKm').addEventListener('input', () => renderMap(false));
+    document.getElementById('chkScarceExcludeFull').addEventListener('change', () => renderMap(false));
     document.getElementById('chkHideConflict').addEventListener('change', () => renderMap(false));
     document.getElementById('chkLines').addEventListener('change', () => renderMap(false));
     document.getElementById('chkRings').addEventListener('change', () => renderMap(false));
@@ -1495,6 +1548,9 @@
       document.getElementById('colleagueFilter').value = 'ALL';
       document.getElementById('chkOnlyOpen').checked = false;
       document.getElementById('chkOnlyScarce').checked = false;
+      document.getElementById('scarceMaxOpts').value = '2';
+      document.getElementById('scarceMaxKm').value = '40';
+      document.getElementById('chkScarceExcludeFull').checked = true;
       document.getElementById('chkHideConflict').checked = false;
       renderMap(true);
     });
@@ -1527,14 +1583,11 @@
       });
     });
 
-    // Automatisch sessie herstellen
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.userCode && parsed.pin) {
-          login(parsed.userCode, parsed.pin, true);
-        }
+        if (parsed && parsed.userCode && parsed.pin) login(parsed.userCode, parsed.pin, true);
       }
     } catch (_) {
       sessionStorage.removeItem(SESSION_KEY);
